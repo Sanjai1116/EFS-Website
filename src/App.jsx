@@ -7,7 +7,7 @@ import WallView from './WallView'
 import {INFO} from './info'
 
 const by=Object.fromEntries(scenes.map(s=>[s.id,s]))
-const counts={mural:4,wallpaper:3,handmade:6,machine:3,curtains:4,statues:4,blinds:4}
+const counts={mural:5,wallpaper:5,handmade:5,machine:5,curtains:5,statues:5,blinds:5}
 const ids=Object.keys(counts)
 export const art=(id,n)=>`/art/${id}${n}.${id==='statues'?'png':'jpg'}`
 const route=()=>{const h=location.hash.slice(1);return by[h]&&h!=='view3d'&&h!=='contact'||h==='contact'?h:'home'}

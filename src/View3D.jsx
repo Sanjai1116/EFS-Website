@@ -2,13 +2,13 @@ import {useEffect,useRef,useState} from 'react'
 
 // wall: 0 back, 1 left, 2 right. x = position along that wall. cuts = product part of each photo [left,top,right,bottom]
 export const SERVICES=[
- {id:'mural',name:'Mural Art',wall:0,x:0,names:['Red blossom tree','Elephant relief','Buddha relief','Ganesha'],cuts:[[.5,.03,1,.62],[.2,.12,.78,.62],[.18,.04,.82,.82],[.3,.12,.74,.66]]},
- {id:'wallpaper',name:'Wallpaper',wall:2,x:2,names:['Floral birds','Tropical leaves','Gold texture'],cuts:[[0,0,1,.5],[.55,.15,.98,.62],[0,.1,.36,.55]]},
- {id:'handmade',name:'Handmade Art',wall:0,x:-4,names:['Golden tree','Metal leaves','Colour circles','Gold fans'],cuts:[[.05,.1,.75,.62],[0,.05,1,.9],[.1,.05,.95,.78],[0,.08,1,.7]]},
- {id:'machine',name:'Machine Art',wall:0,x:4,names:['Wood chevron','Black & gold','White wave'],cuts:[]},
- {id:'curtains',name:'Curtains',wall:1,x:2,names:['Beige drape','Royal blue','Sage green'],cuts:[[.2,.08,.95,.72],[.12,0,.88,.85],[.08,.03,.92,.95]]},
- {id:'statues',name:'Statues',wall:1,x:-2,names:['Buddha','Modern lamp','Krishna'],cuts:[[.05,.05,.95,.9],[.18,.08,.82,.97],[.05,.2,.95,.9]]},
- {id:'blinds',name:'Blinds',wall:2,x:-2,names:['Wooden','White','Roller'],cuts:[[.12,.14,.92,.72],[.3,.08,.8,.75],[.05,.08,.95,.58]]},
+ {id:'mural',name:'Mural Art',wall:0,x:0,names:["Lotus garden", "Earth waves", "Misty valley", "Crane garden", "Golden tree"],cuts:[[.5,.03,1,.62],[.2,.12,.78,.62],[.18,.04,.82,.82],[.3,.12,.74,.66]]},
+ {id:'wallpaper',name:'Wallpaper',wall:2,x:2,names:["Soft geometry", "Blossom branches", "Forest leaves", "Linen texture", "Ocean layers"],cuts:[[0,0,1,.5],[.55,.15,.98,.62],[0,.1,.36,.55]]},
+ {id:'handmade',name:'Handmade Art',wall:0,x:-4,names:["Tree of life", "Woven discs", "Leaf carving", "Elephant carving", "Metal composition"],cuts:[[.05,.1,.75,.62],[0,.05,1,.9],[.1,.05,.95,.78],[0,.08,1,.7]]},
+ {id:'machine',name:'Machine Art',wall:0,x:4,names:["Gold squares", "Metal leaves", "Peacock feather", "Fan discs", "Blossoms"],cuts:[]},
+ {id:'curtains',name:'Curtains',wall:1,x:2,names:["Leaf print", "Teal drape", "Tree print", "Brown leaf", "Cream wave"],cuts:[[.2,.08,.95,.72],[.12,0,.88,.85],[.08,.03,.92,.95]]},
+ {id:'statues',name:'Statues',wall:1,x:-2,names:["Buddha", "Ganesha", "Couple", "Rearing horse", "Buddha head"],cuts:[[.05,.05,.95,.9],[.18,.08,.82,.97],[.05,.2,.95,.9]]},
+ {id:'blinds',name:'Blinds',wall:2,x:-2,names:["Wooden blinds", "Zebra blinds", "Grey slat blinds", "Tree print blinds", "Beige slat blinds"],cuts:[[.12,.14,.92,.72],[.3,.08,.8,.75],[.05,.08,.95,.58]]},
 ]
 const COLOURS=[['Cream','#f3ead9'],['Gold','#d3ae60'],['Maroon','#8e2a3c'],['Ivory','#fbf8ef'],['Emerald','#2f7a63'],['Sky','#b9d6e8'],['Charcoal','#4a4644']]
 const initial=()=>Object.fromEntries(SERVICES.map(s=>[s.id,{d:0,c:0}]))
@@ -53,7 +53,7 @@ function build(T,el,isActive){
  sun.position.set(3,6,8);lamp.position.set(0,3.4,0);scene.add(amb,sun,lamp)
 
  const cache={},loader=new T.TextureLoader(),want={}
- const tex=(s,d)=>cache[s.id+d]||(cache[s.id+d]=new Promise(ok=>loader.load(`/art/${s.id}${d}.${s.id==='statues'?'png':'jpg'}`,x=>{x.encoding=T.sRGBEncoding;ok(x)})))
+ const tex=(s,d)=>cache[s.id+d]||(cache[s.id+d]=new Promise(ok=>loader.load(`/art/${s.id}${d}.${s.id==='statues'?'png':'jpg'}`,x=>{x.encoding=T.sRGBEncoding;x.anisotropy=gl.capabilities.getMaxAnisotropy();ok(x)})))
  let focus=null,zoom=1,yaw=0,pitch=.22,moving=true,raf,drag=null,pinch=0
  const pts=new Map(),target=new T.Vector3(0,1.7,-1.5),pos=new T.Vector3()
  // camera distance adapts to the screen shape, so phone and desktop both fit
