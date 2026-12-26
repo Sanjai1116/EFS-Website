@@ -1,13 +1,15 @@
-import {useEffect,useRef,useState} from 'react'
+import {useContext,useEffect,useRef,useState} from 'react'
+import useLang,{Lang,tr} from './lang'
 import {scenes} from './data'
 import {more,STEPS} from './content'
 import View3D from './View3D'
 import Fx from './Fx'
+import Tools from './Tools'
 import WallView from './WallView'
 import {INFO} from './info'
 
 const by=Object.fromEntries(scenes.map(s=>[s.id,s]))
-const counts={mural:5,wallpaper:5,handmade:5,machine:5,curtains:5,statues:5,blinds:5}
+const counts={mural: 5, wallpaper: 5, handmade: 5, machine: 3, curtains: 4, statues: 4, blinds: 5}
 const ids=Object.keys(counts)
 export const art=(id,n)=>`/art/${id}${n}.${id==='statues'?'png':'jpg'}`
 const route=()=>{const h=location.hash.slice(1);return by[h]&&h!=='view3d'&&h!=='contact'||h==='contact'?h:'home'}
@@ -24,7 +26,8 @@ function Reveal({children,i=0}){
 }
 function Fly({text,delay=0}){
  let n=0
- return <span aria-label={text}>{text.split(' ').map((w,i)=><span key={i} aria-hidden="true"><span className="inline-block whitespace-nowrap">{[...w].map((c,j)=>{const k=n++
+ const ta=useContext(Lang),t=ta?tr(text):text,seg=new Intl.Segmenter('ta')
+ return <span key={t} data-keep aria-label={t}>{t.split(' ').map((w,i)=><span key={i} aria-hidden="true"><span className="inline-block whitespace-nowrap">{Array.from(seg.segment(w),x=>x.segment).map((c,j)=>{const k=n++
   return <span key={j} className={`letter ${['fromL','fromB','fromR'][k%3]}`} style={{animationDelay:`${delay+k*.04}s`}}>{c}</span>})}</span> </span>)}</span>
 }
 const Title=({k,children,sub})=><Reveal><p className="kicker">{k}</p><h2 className="text-3xl md:text-5xl mt-2">{children}</h2>{sub&&<p className="mt-3 text-white/75 max-w-2xl mx-auto">{sub}</p>}</Reveal>
@@ -65,7 +68,7 @@ function Contact(){
 
 export default function App(){
  const [page,setPage]=useState(route),[svc,setSvc]=useState('mural'),[start,setStart]=useState(null),[open,setOpen]=useState(false),[big,setBig]=useState(null),[seen,setSeen]=useState(false)
- const room=useRef()
+ const room=useRef(),[ta,setTa]=useLang()
  useEffect(()=>{history.scrollRestoration='manual'
   if(location.hash)history.replaceState(null,'',location.pathname) // refresh always opens Home
   setPage('home')
@@ -80,9 +83,9 @@ export default function App(){
  const s=by[page],m=more[page]
  const here=h=>page===h&&!(h==='home'&&seen)
  const link=(h,t)=><button onClick={()=>{go(h);if(h==='home')scrollTo({top:0,behavior:'smooth'})}} aria-current={here(h)?'page':undefined} className={`nav ${here(h)?'active':''}`}>{t}</button>
- return <div className="min-h-screen overflow-x-clip">
+ return <Lang.Provider value={ta}><div className="min-h-screen overflow-x-clip">
   <Fx/>
-  <header className="fixed top-0 inset-x-0 z-20 flex flex-wrap items-center justify-between gap-2 p-3 md:px-10 bg-[#101c22]/90 backdrop-blur">
+  <header className="fixed top-0 inset-x-0 z-20 flex flex-wrap items-center justify-between gap-2 p-3 md:px-10 bg-[#101c22]/95">
    <img src="/img/logo.png" alt="EFS" onClick={()=>go('home')} className="h-10 md:h-14 rounded-lg cursor-pointer"/>
    <nav className="flex flex-wrap items-center gap-2 md:gap-7 text-[11px] md:text-base">
     {link('home','Home')}{link('about','About Us')}
@@ -90,8 +93,9 @@ export default function App(){
      <button className={`nav ${ids.includes(page)||page==='services'?'active':''}`} onClick={e=>{if(e.nativeEvent.pointerType==='mouse')go('services');else setOpen(!open)}}>Services ▾</button>
      {open&&<div className="drop absolute top-full left-1/2 -translate-x-1/2 w-56 rounded-xl bg-black/95 py-2">{['services',...ids].map(i=><button key={i} onClick={()=>{go(i);setOpen(false)}} className="block w-full text-left px-4 py-2 cursor-pointer hover:bg-red-600">{by[i].menu}</button>)}</div>}
     </div>
-    {link('why','Why Us')}<button className={`nav ${page==='home'&&seen?'active':''}`} onClick={()=>to3d()}>3D View</button>
+    {link('why','Why Us')}<button className={`nav ${page==='home'&&seen?'active':''}`} onClick={()=>to3d()}>3D View</button><Tools/>
     <button className={`btn max-md:!px-2 max-md:!py-1 border ${page==='contact'?'bg-red-600 border-red-600':'border-white/50'}`} onClick={()=>go('contact')}>Contact Us</button>
+    <button className="nav" data-keep onClick={()=>setTa(!ta)}>{ta?'English':'தமிழ்'}</button>
    </nav>
   </header>
 
@@ -121,5 +125,5 @@ export default function App(){
   </main>
   <Contact/>
   {big!==null&&<WallView src={art(page,big)} info={INFO[page][big]} onClose={()=>setBig(null)} onStep={d=>setBig((big+d+counts[page])%counts[page])}/>}
- </div>
+ </div></Lang.Provider>
 }

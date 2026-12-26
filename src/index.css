@@ -81,3 +81,14 @@ img.card{padding:0}
 .back{transform:rotateY(180deg);background:#22363f;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;text-align:center}
 .face.front{background:#e2d8c8;padding:8px}
 .sw{width:30px;height:30px;border-radius:99px;border:2px solid #0004;cursor:pointer;transition:transform .2s}.sw:hover{transform:scale(1.2)}.sw.on{outline:3px solid #ef4444;outline-offset:2px}
+/* soft opening */
+.intro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#17262d;animation:gone .7s ease 1.2s forwards}
+.intro img{width:190px;border-radius:12px;animation:rise-in 1s cubic-bezier(.22,1,.36,1) both}
+@keyframes rise-in{from{opacity:0;transform:scale(.92)}}
+@keyframes gone{to{opacity:0;visibility:hidden}}
+.slide{animation:slide-in .5s cubic-bezier(.22,1,.36,1)}@keyframes slide-in{from{opacity:0;transform:translateX(40px)}}
+.kenburns{will-change:transform}
+@media(max-width:767px){.scroll-mt-0{padding-top:128px;box-sizing:border-box}header nav{flex-wrap:wrap;justify-content:center;row-gap:0}}
+
+/* Tamil words are longer, so headings are a bit smaller */
+html[lang=ta] h1{font-size:clamp(1.6rem,5vw,3.5rem);line-height:1.3}

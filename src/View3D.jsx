@@ -2,13 +2,13 @@ import {useEffect,useRef,useState} from 'react'
 
 // wall: 0 back, 1 left, 2 right. x = position along that wall. cuts = product part of each photo [left,top,right,bottom]
 export const SERVICES=[
- {id:'mural',name:'Mural Art',wall:0,x:0,names:["Lotus garden", "Earth waves", "Misty valley", "Crane garden", "Golden tree"],cuts:[[.5,.03,1,.62],[.2,.12,.78,.62],[.18,.04,.82,.82],[.3,.12,.74,.66]]},
- {id:'wallpaper',name:'Wallpaper',wall:2,x:2,names:["Soft geometry", "Blossom branches", "Forest leaves", "Linen texture", "Ocean layers"],cuts:[[0,0,1,.5],[.55,.15,.98,.62],[0,.1,.36,.55]]},
- {id:'handmade',name:'Handmade Art',wall:0,x:-4,names:["Tree of life", "Woven discs", "Leaf carving", "Elephant carving", "Metal composition"],cuts:[[.05,.1,.75,.62],[0,.05,1,.9],[.1,.05,.95,.78],[0,.08,1,.7]]},
- {id:'machine',name:'Machine Art',wall:0,x:4,names:["Gold squares", "Metal leaves", "Peacock feather", "Fan discs", "Blossoms"],cuts:[]},
- {id:'curtains',name:'Curtains',wall:1,x:2,names:["Leaf print", "Teal drape", "Tree print", "Brown leaf", "Cream wave"],cuts:[[.2,.08,.95,.72],[.12,0,.88,.85],[.08,.03,.92,.95]]},
- {id:'statues',name:'Statues',wall:1,x:-2,names:["Buddha", "Ganesha", "Couple", "Rearing horse", "Buddha head"],cuts:[[.05,.05,.95,.9],[.18,.08,.82,.97],[.05,.2,.95,.9]]},
- {id:'blinds',name:'Blinds',wall:2,x:-2,names:["Wooden blinds", "Zebra blinds", "Grey slat blinds", "Tree print blinds", "Beige slat blinds"],cuts:[[.12,.14,.92,.72],[.3,.08,.8,.75],[.05,.08,.95,.58]]},
+ {id:'mural',name:'Mural Art',wall:0,x:0,names:["Lotus pond", "Earth waves", "Misty lake", "Cranes and blossoms", "Golden tree"],cuts:[[.5,.03,1,.62],[.2,.12,.78,.62],[.18,.04,.82,.82],[.3,.12,.74,.66]]},
+ {id:'wallpaper',name:'Wallpaper',wall:2,x:2,names:["3D geometry", "Rose trellis", "Jungle leaves", "Grass cloth", "Blue waves"],cuts:[[0,0,1,.5],[.55,.15,.98,.62],[0,.1,.36,.55]]},
+ {id:'handmade',name:'Handmade Art',wall:0,x:-4,names:["Rooted tree", "Lotus relief", "Thread art", "Blossom painting", "Mandala"],cuts:[[.05,.1,.75,.62],[0,.05,1,.9],[.1,.05,.95,.78],[0,.08,1,.7]]},
+ {id:'machine',name:'Machine Art',wall:0,x:4,names:["Walnut inlay", "Layered mountains", "Deco circles"],cuts:[]},
+ {id:'curtains',name:'Curtains',wall:1,x:2,names:["Beige drape", "Damask print", "White sheer", "Rust stripes"],cuts:[[.2,.08,.95,.72],[.12,0,.88,.85],[.08,.03,.92,.95]]},
+ {id:'statues',name:'Statues',wall:1,x:-2,names:["Infinity sculpture", "Ganesha", "Classic bust", "Wood and gold face"],cuts:[[.05,.05,.95,.9],[.18,.08,.82,.97],[.05,.2,.95,.9]]},
+ {id:'blinds',name:'Blinds',wall:2,x:-2,names:["Wooden blinds", "Zebra blinds", "Vertical blinds", "Roman blinds", "Bamboo blinds"],cuts:[[.12,.14,.92,.72],[.3,.08,.8,.75],[.05,.08,.95,.58]]},
 ]
 const COLOURS=[['Cream','#f3ead9'],['Gold','#d3ae60'],['Maroon','#8e2a3c'],['Ivory','#fbf8ef'],['Emerald','#2f7a63'],['Sky','#b9d6e8'],['Charcoal','#4a4644']]
 const initial=()=>Object.fromEntries(SERVICES.map(s=>[s.id,{d:0,c:0}]))
@@ -110,6 +110,8 @@ export default function View3D({active,service,setService,start=null}){
  useEffect(()=>{ready&&api.current.look(focus)},[focus,ready])
 
  const svc=SERVICES.find(s=>s.id===focus)
+ const [tour,setTour]=useState(false)
+ useEffect(()=>{if(!tour)return;let i=0;const next=()=>{const s=SERVICES[i++];choose(s?s.id:null);if(!s)setTour(false)};next();const t=setInterval(next,4200);return()=>clearInterval(t)},[tour])
  const choose=id=>{setFocus(id);if(id){last.current=id;setService(id)}api.current&&api.current.look(id)}
  const set=(k,n)=>setSel(x=>({...x,[svc.id]:{...x[svc.id],[k]:n}}))
  const quote=()=>window.open(`https://wa.me/917845957822?text=${encodeURIComponent(`3D view enquiry\n${SERVICES.map(s=>`${s.name}: ${s.names[sel[s.id].d]} (wall ${COLOURS[sel[s.id].c][0]})`).join('\n')}\nLight: ${day?'Day':'Night'}\nPlease share a quote.`)}`,'_blank')
@@ -123,7 +125,7 @@ export default function View3D({active,service,setService,start=null}){
     <button className={pill()} onClick={()=>setDay(!day)}>{day?'☾ Night':'☀ Day'}</button>
     <button aria-label="Zoom in" className={pill()} onClick={()=>api.current&&api.current.zoomBy(.82)}>＋</button>
     <button aria-label="Zoom out" className={pill()} onClick={()=>api.current&&api.current.zoomBy(1.22)}>－</button>
-<button className={pill()} onClick={()=>{setSel(initial());setDay(true);choose(null)}}>Reset design</button><button className="rounded-full bg-green-700 text-white px-4 py-1.5 text-xs md:text-sm font-semibold cursor-pointer" onClick={quote}>Quote my design</button>
+<button className={pill()} onClick={()=>{setSel(initial());setDay(true);setTour(false);choose(null)}}>Reset design</button><button className={pill(tour)} onClick={()=>{if(tour)choose(null);setTour(!tour)}}>{tour?'■ Stop tour':'▶ Tour'}</button><button className="rounded-full bg-green-700 text-white px-4 py-1.5 text-xs md:text-sm font-semibold cursor-pointer" onClick={quote}>Quote my design</button>
    </div>
   </div>
   <div ref={el} className="relative flex-1 min-h-0 overflow-hidden cursor-grab">{failed&&<p className="absolute inset-0 grid place-items-center text-sm">3D could not load. Check your internet and refresh.</p>}</div>
