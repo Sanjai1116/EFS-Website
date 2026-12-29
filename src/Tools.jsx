@@ -43,9 +43,9 @@ function Designs({onTry,onlySaved}){
  const list=ALL.filter(a=>onlySaved?fav.includes(a.id):!ROOMS[room]||ROOMS[room].includes(a.k))
  return <div>
   {!onlySaved&&<div className="flex flex-wrap justify-center gap-2 mb-3">{Object.keys(ROOMS).map(r=><button key={r} onClick={()=>setRoom(r)} className={`btn text-sm ${room===r?'bg-red-600':'bg-white/10'}`}>{r}</button>)}</div>}
-  {cmp.length>1&&<div className="grid gap-2 mb-4" style={{gridTemplateColumns:`repeat(${cmp.length},1fr)`}}>{cmp.map(id=>{const a=ALL.find(x=>x.id===id);return <figure key={id} className="text-center text-sm"><img src={a.src} alt={a.name} className="w-full h-64 object-contain"/>{a.name}</figure>})}</div>}
+  {cmp.length>1&&<div className="grid gap-2 mb-4" style={{gridTemplateColumns:`repeat(${cmp.length},1fr)`}}>{cmp.map(id=>{const a=ALL.find(x=>x.id===id);return <figure key={id} className="fr text-center text-sm"><img src={a.src} alt={a.name} className="w-full h-72 object-cover rounded-lg"/><b className="block mt-2">{a.name}</b>{INFO[a.k][+a.id.slice(a.k.length)][1]}</figure>})}</div>}
   {onlySaved&&(list.length?<button className="btn bg-green-700 mb-3" onClick={()=>wa('Hello, I like these designs:\n'+list.map(a=>`• ${a.name} (${a.k})`).join('\n'))}>Send all on WhatsApp</button>:<p>No saved designs yet. Tap ♡ on a design.</p>)}
-  <div className="grid grid-cols-2 md:grid-cols-5 gap-3">{list.map(a=><div key={a.id} className="bg-white/10 rounded-lg p-2 text-center [content-visibility:auto] [contain-intrinsic-size:auto_240px]">
+  <div className="grid grid-cols-2 md:grid-cols-5 gap-3">{list.map(a=><div key={a.id} className="fr bg-white/10 rounded-lg p-2 text-center [content-visibility:auto] [contain-intrinsic-size:auto_240px]">
    <img src={a.src} alt={a.name} loading="lazy" decoding="async" className="h-36 w-full object-contain"/><p className="text-sm my-1">{a.name}</p>
    <div className="flex justify-center gap-1 text-xs"><button aria-label="Save" className="btn !px-3 bg-white/10" onClick={()=>keep(flip(fav,a.id))}>{fav.includes(a.id)?'❤️':'♡'}</button><button className={`btn !px-3 ${cmp.includes(a.id)?'bg-amber-600':'bg-white/10'}`} onClick={()=>setCmp(flip(cmp,a.id,3))}>Compare</button><button className="btn !px-3 bg-red-600" onClick={()=>onTry(a)}>My wall</button></div></div>)}</div>
  </div>
